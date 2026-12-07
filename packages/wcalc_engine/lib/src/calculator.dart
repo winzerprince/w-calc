@@ -633,6 +633,8 @@ class Calculator implements CalcEngine {
     if (_off) return;
     if (_menu == null && _modifier == _Modifier.shift && key == CalcKey.ac) {
       _modifier = _Modifier.none;
+      // OFF also returns to COMP with the default setup; memories stay.
+      _clear(_clrMode);
       _off = true;
       return;
     }
