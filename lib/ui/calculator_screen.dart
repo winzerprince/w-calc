@@ -5,6 +5,7 @@ import 'package:wcalc_engine/wcalc_engine.dart';
 import '../app/app_settings.dart';
 import '../app/calc_model.dart';
 import '../app/history_store.dart';
+import '../app/update_check.dart';
 import 'app_menu.dart';
 import 'finish.dart';
 import 'fullscreen.dart';
@@ -649,10 +650,26 @@ class _MenuButton extends StatelessWidget {
                       letterSpacing: 0.5,
                     ),
                   ),
-                  Icon(
-                    Icons.menu,
-                    color: brand.withValues(alpha: 0.8),
-                    size: 22,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        Icons.menu,
+                        color: brand.withValues(alpha: 0.8),
+                        size: 22,
+                      ),
+                      Positioned(
+                        right: -4,
+                        top: -2,
+                        child: ListenableBuilder(
+                          listenable: UpdateCheck.instance,
+                          builder: (context, _) =>
+                              UpdateCheck.instance.available
+                              ? const UpdateDot(key: Key('menu-button-dot'))
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

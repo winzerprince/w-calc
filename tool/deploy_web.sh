@@ -27,10 +27,15 @@ cat > "$OUT/_headers" <<'H'
   Cache-Control: no-cache
 /main.dart.js
   Cache-Control: public, max-age=300
+/version.json
+  Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 H
+
+# Newest version for the Android app's update check (menu red dot).
+printf '{"version":"%s","url":"https://winzer-prince.itch.io/w-calc"}\n' "$VERSION" > "$OUT/version.json"
 
 if $DRY; then echo "dry run: $OUT ready"; exit 0; fi
 npx -y wrangler@3 pages deploy "$OUT" --project-name w-calc --branch main --commit-dirty=true

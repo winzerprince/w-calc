@@ -10,6 +10,11 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 - Web and itch.io builds show their real version in About (was “development build”).
 
 ### Added
+- Updates (Android): about once a day the app reads the newest version number from the website;
+  when an update is out, the menu button and a new “Update available” item (above “Buy me a
+  coffee”) show a red dot, and tapping it opens the download page. Tap “Updates” to check now;
+  switch it off in Settings ▸ Check for updates. The app now has the internet permission, used
+  only for this. The website publishes `version.json` on each deploy.
 - Graphs: drag along a curve to move the traced point. It sticks briefly, with a short
   vibration, where x or y is a whole number. Dragging elsewhere still pans.
 - Releases can deploy the website automatically (Cloudflare secrets), and the itch.io job prints
