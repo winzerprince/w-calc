@@ -4,44 +4,42 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 
 ## [Unreleased]
 
-### Fixed
-- CLR ▸ All (SHIFT MODE 3 =) on the two-line models now also returns to COMP mode, like the
-  device; before, CMPLX, SD, REG or MAT stayed on.
-- Web and itch.io builds show their real version in About (was “development build”).
+## [0.14.0-beta] - 2026-12-07
+
+Update notifications, drag-to-trace on graphs, and a CLR All fix.
+
+**Which file to install on Android:** most phones need `…-arm64-v8a.apk`; if unsure, use
+`…-universal.apk`. Installing over the previous version keeps your data.
 
 ### Added
 - Updates (Android): about once a day the app reads the newest version number from the website;
   when an update is out, the menu button and a new “Update available” item (above “Buy me a
   coffee”) show a red dot, and tapping it opens the download page. Tap “Updates” to check now;
   switch it off in Settings ▸ Check for updates. The app now has the internet permission, used
-  only for this. The website publishes `version.json` on each deploy.
+  only for this.
 - Graphs: drag along a curve to move the traced point. It sticks briefly, with a short
   vibration, where x or y is a whole number. Dragging elsewhere still pans.
-- Releases can deploy the website automatically (Cloudflare secrets), and the itch.io job prints
-  the release notes ready to paste into a devlog.
-
-### Removed
-- Ads: the website no longer has any ad code or ad mentions; W-Calc is ad-free everywhere and
-  supported by “Buy me a coffee”.
-
-### Added
-- Releases are pushed to itch.io automatically (butler), once the `BUTLER_API_KEY` secret is set.
 - Website on phones: the page with all links comes first; “Open the calculator” shows the app
   full screen and “× close” returns. The itch.io embed stays calculator-only.
 - Website: a small chalk YouTube icon links to the W-Calc video.
+- Releases go to itch.io (butler) and the website (Cloudflare Pages) automatically once their
+  secrets are set; the itch.io job prints the notes ready for a devlog.
 - Contributor guides in `docs/contributing/` and a pull request template.
+
+### Fixed
+- CLR ▸ All (SHIFT MODE 3 =) on the two-line models now also returns to COMP mode, like the
+  device; before, CMPLX, SD, REG or MAT stayed on.
+- Web and itch.io builds show their real version in About (was “development build”).
 
 ### Changed
 - itch.io link updated to the official page (winzer-prince.itch.io/w-calc).
-- Website: feature list and disclaimer reworded.
-- Website: the “live ;)” arrow points at the calculator without touching its frame; “try it
-  here!” sits closer and more slanted.
+- Website: feature list, disclaimer and bug-report line reworded; “live ;)” chalked beside the
+  calculator; privacy page shorter.
+- Website easter egg: right-click puts the chalk or eraser back.
 
-### Changed
-- Website: shorter bug-report line; “live ;)” chalked beside the calculator; the board is
-  wiped and rewritten a little more often; privacy page shorter (no hosting details).
-- Website easter egg: right-click puts the chalk or eraser back; a note says so when you pick one
-  up.
+### Removed
+- Ads: the website no longer has any ad code; W-Calc is ad-free everywhere and supported by
+  “Buy me a coffee”.
 
 ## [0.13.2-beta] - 2026-11-23
 
