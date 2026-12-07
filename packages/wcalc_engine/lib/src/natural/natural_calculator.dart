@@ -646,6 +646,10 @@ class NaturalCalculator implements CalcEngine {
           _overwrite = !_overwrite;
         }
       case CalcKey.ac:
+        // OFF also resets the setup (contrast and memories stay).
+        final keptContrast = contrast;
+        _resetSetup();
+        contrast = keptContrast;
         _off = true;
       case CalcKey.mode:
         _menu = _setupMenu1();

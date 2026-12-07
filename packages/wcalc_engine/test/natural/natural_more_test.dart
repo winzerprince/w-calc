@@ -97,6 +97,15 @@ void main() {
       press('SHIFT 9 3 AC');
       expect(c.screen.text, isNot(contains('Reset')));
     });
+    test('OFF (SHIFT AC) resets the setup, keeps memories and contrast', () {
+      press('5 SHIFT RCL (-) SHIFT MODE 4 SHIFT MODE down 6 > > AC MODE 2');
+      expect(c.mode, NaturalMode.cmplx);
+      press('SHIFT AC ON');
+      expect(c.mode, NaturalMode.comp);
+      expect(c.angle, AngleUnit.deg);
+      expect(c.contrast, 2);
+      expect(c.variables['A']!.dec, Dec.fromInt(5));
+    });
     test('Disp Comma and complex polar setup', () {
       press('SHIFT MODE down 5 2');
       expect(result('1 ÷ 4 SHIFT ='), '0,25');

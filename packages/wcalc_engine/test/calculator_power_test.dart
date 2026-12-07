@@ -23,6 +23,35 @@ void main() {
       expect((on.upper, on.lower), ('', '0.'));
       expect(press('RCL kA').lower, '7.');
     });
+
+    for (final (name, setup, indicator) in [
+      ('CMPLX', 'MODE 2', Indicator.cmplx),
+      ('SD', 'MODE MODE 1', Indicator.sd),
+      ('MAT', 'MODE MODE MODE 2', Indicator.mat),
+    ]) {
+      test('from $name: back on in COMP', () {
+        press(setup);
+        expect(calc.display.indicators, contains(indicator));
+        press('SHIFT AC ON');
+        expect(calc.mode, CalcMode.comp);
+        expect(calc.display.indicators, isNot(contains(indicator)));
+      });
+    }
+
+    test('resets the setup but keeps memories, Ans and contrast', () {
+      press('MODE MODE MODE MODE MODE MODE > > > AC');
+      press(
+        '7 STO kA 5 M+ 2 + 1 = MODE MODE MODE MODE 2 MODE MODE MODE MODE MODE 1 2',
+      );
+      expect(calc.display.indicators, contains(Indicator.rad));
+      press('SHIFT AC ON');
+      expect(calc.display.indicators, contains(Indicator.deg));
+      expect(calc.display.indicators, isNot(contains(Indicator.fix)));
+      expect(calc.display.contrast, 2);
+      expect(press('RCL kA').lower, '7.');
+      expect(press('AC RCL M').lower, '5.');
+      expect(press('AC Ans =').lower, '3.');
+    });
   });
 
   group('contrast (manual p.8)', () {
