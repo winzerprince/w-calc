@@ -7,6 +7,9 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 ### Changed
 - Releases push only the Android APKs to itch.io; the web version is on the website.
 
+### Added
+- Manual `itch-push` workflow: pushes a published release's APKs to itch.io.
+
 ## [0.14.0-beta] - 2026-12-07
 
 Update notifications, drag-to-trace on graphs, and a CLR All fix.

@@ -1,0 +1,56 @@
+# Manual: pushes the APKs of an already published GitHub release to itch.io with butler.
+# Use it when a release went out before the itch.io job could run, or to re-push one.
+#   gh workflow run itch-push.yml -f version=0.14.0-beta
+# Needs secret BUTLER_API_KEY. Channels: android-universal, android-arm64.
+name: itch-push
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version without the v (e.g. 0.14.0-beta)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: push-to-itch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ITCH_TARGET: winzer-prince/w-calc
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Download the release APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::Bad version: $VERSION"; exit 1; }
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -D dist \
+            -p "w-calc-$VERSION-universal.apk" -p "w-calc-$VERSION-arm64-v8a.apk" -p "SHA256SUMS.txt"
+          (cd dist && sha256sum --check --ignore-missing SHA256SUMS.txt)
+          ls -la dist
+
+      - name: Install butler
+        run: |
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          [ -n "$BUTLER_API_KEY" ] || { echo "::error::BUTLER_API_KEY is not set."; exit 1; }
+          butler -V
+          butler push "dist/w-calc-$VERSION-universal.apk" "$ITCH_TARGET:android-universal" --userversion "$VERSION"
+          butler push "dist/w-calc-$VERSION-arm64-v8a.apk" "$ITCH_TARGET:android-arm64" --userversion "$VERSION"
+          butler status "$ITCH_TARGET"
