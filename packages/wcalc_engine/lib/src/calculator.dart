@@ -1386,9 +1386,8 @@ class Calculator implements CalcEngine {
       return;
     }
     if (identical(which, _clrAll)) _clearStats();
-    if (identical(which, _clrMode)) {
-      _setMode(CalcMode.comp);
-    }
+    // Mode and All both return to COMP (manual: COMP, Deg, Norm 1).
+    if (!identical(which, _clrMcl)) _setMode(CalcMode.comp);
     if (!identical(which, _clrMode)) _vars.clear();
     if (!identical(which, _clrMcl)) {
       _angle = AngleUnit.deg;

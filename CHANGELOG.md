@@ -4,6 +4,43 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 
 ## [Unreleased]
 
+## [0.14.0-beta] - 2026-12-07
+
+Update notifications, drag-to-trace on graphs, and a CLR All fix.
+
+**Which file to install on Android:** most phones need `…-arm64-v8a.apk`; if unsure, use
+`…-universal.apk`. Installing over the previous version keeps your data.
+
+### Added
+- Updates (Android): about once a day the app reads the newest version number from the website;
+  when an update is out, the menu button and a new “Update available” item (above “Buy me a
+  coffee”) show a red dot, and tapping it opens the download page. Tap “Updates” to check now;
+  switch it off in Settings ▸ Check for updates. The app now has the internet permission, used
+  only for this.
+- Graphs: drag along a curve to move the traced point. It sticks briefly, with a short
+  vibration, where x or y is a whole number. Dragging elsewhere still pans.
+- Website on phones: the page with all links comes first; “Open the calculator” shows the app
+  full screen and “× close” returns. The itch.io embed stays calculator-only.
+- Website: a small chalk YouTube icon links to the W-Calc video.
+- Releases go to itch.io (butler) and the website (Cloudflare Pages) automatically once their
+  secrets are set; the itch.io job prints the notes ready for a devlog.
+- Contributor guides in `docs/contributing/` and a pull request template.
+
+### Fixed
+- CLR ▸ All (SHIFT MODE 3 =) on the two-line models now also returns to COMP mode, like the
+  device; before, CMPLX, SD, REG or MAT stayed on.
+- Web and itch.io builds show their real version in About (was “development build”).
+
+### Changed
+- itch.io link updated to the official page (winzer-prince.itch.io/w-calc).
+- Website: feature list, disclaimer and bug-report line reworded; “live ;)” chalked beside the
+  calculator; privacy page shorter.
+- Website easter egg: right-click puts the chalk or eraser back.
+
+### Removed
+- Ads: the website no longer has any ad code; W-Calc is ad-free everywhere and supported by
+  “Buy me a coffee”.
+
 ## [0.13.2-beta] - 2026-11-23
 
 Display fixes (fractions, equation entry, indicators) and an easy way to report bugs.
@@ -217,7 +254,7 @@ Nine calculator models: new two-line dot, four-line and big-matrix models; first
 
 ## [0.5.0-beta] - 2026-11-23
 
-Finishes and body shapes, model previews, focus mode, a fuller manual, and a proprietary licence.
+Finishes and body shapes, model previews, focus mode, and a fuller manual.
 
 **Which file to install on Android:** most phones need `…-arm64-v8a.apk`; if unsure, use
 `…-universal.apk`.
@@ -242,8 +279,6 @@ Finishes and body shapes, model previews, focus mode, a fuller manual, and a pro
 
 ### Changed
 - About page shortened to version, purpose, notice and legal information.
-- Licence: W-Calc is now proprietary (all rights reserved). Versions up to v0.4.0-beta remain
-  GPL-3.0-or-later for anyone who received them.
 
 ## [0.4.0-beta] - 2026-11-23
 

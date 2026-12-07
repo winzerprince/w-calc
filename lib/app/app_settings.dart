@@ -14,7 +14,11 @@ class AppSettings extends ChangeNotifier {
     this.saveHistory = true,
     this.appearance = 'system',
     this.textScale = 1.0,
+    this.checkUpdates = true,
   });
+
+  /// Android: look for a newer version once a day (menu shows a red dot).
+  bool checkUpdates;
 
   /// Menus and pages: 'system', 'light' or 'dark' (calculator themes are
   /// separate).
@@ -81,6 +85,7 @@ class AppSettings extends ChangeNotifier {
       final finish = m['finish'];
       if (finish is String) finishId = finish;
       saveHistory = m['saveHistory'] != false;
+      checkUpdates = m['checkUpdates'] != false;
       final ap = m['appearance'];
       if (ap is String) appearance = ap;
       final ts = m['textScale'];
@@ -104,6 +109,7 @@ class AppSettings extends ChangeNotifier {
     bool? saveHistory,
     String? appearance,
     double? textScale,
+    bool? checkUpdates,
   }) {
     this.vibration = vibration ?? this.vibration;
     this.keySound = keySound ?? this.keySound;
@@ -113,6 +119,7 @@ class AppSettings extends ChangeNotifier {
     this.saveHistory = saveHistory ?? this.saveHistory;
     this.appearance = appearance ?? this.appearance;
     this.textScale = textScale ?? this.textScale;
+    this.checkUpdates = checkUpdates ?? this.checkUpdates;
     notifyListeners();
     _save();
   }
@@ -137,6 +144,7 @@ class AppSettings extends ChangeNotifier {
           'finish': finishId,
           'tours': seenTours.toList(),
           'saveHistory': saveHistory,
+          'checkUpdates': checkUpdates,
           'appearance': appearance,
           'textScale': textScale,
         }),

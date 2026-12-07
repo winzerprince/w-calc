@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'app/app_settings.dart';
 import 'app/calc_model.dart';
 import 'app/history_store.dart';
+import 'app/update_check.dart';
 import 'ui/calculator_screen.dart';
 import 'ui/finish.dart';
 import 'ui/neon.dart';
@@ -16,6 +17,7 @@ void main() {
   runApp(WCalcApp(settings: settings));
   settings.load().then((_) {
     HistoryStore.instance.load(persist: settings.saveHistory);
+    UpdateCheck.instance.start(settings);
     // Web: ?skin=midnight&model=grid previews a theme / model without saving.
     final q = Uri.base.queryParameters;
     if (q['skin'] != null || q['model'] != null) {

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/app_settings.dart';
+import '../app/links.dart';
+import '../app/update_check.dart';
 import 'coffee_link.dart';
 import 'graph/graph_page.dart';
 import 'haptics.dart';
@@ -176,6 +179,10 @@ class _AppMenuState extends State<AppMenu> {
                         children: [
                           for (final entry in menuEntries)
                             _MenuTile(entry: entry, onTap: () => _open(entry)),
+                          if (UpdateCheck.supported)
+                            _UpdateTile(
+                              onNotice: (n) => setState(() => _notice = n),
+                            ),
                           const SizedBox(height: 8),
                           const Align(
                             alignment: Alignment.centerLeft,
@@ -214,6 +221,143 @@ class _AppMenuState extends State<AppMenu> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Updates: a red dot when a newer version is published; tap downloads it
+/// (itch.io) or checks now.
+class _UpdateTile extends StatefulWidget {
+  const _UpdateTile({required this.onNotice});
+
+  final ValueChanged<String> onNotice;
+
+  @override
+  State<_UpdateTile> createState() => _UpdateTileState();
+}
+
+class _UpdateTileState extends State<_UpdateTile> {
+  bool _checking = false;
+
+  Future<void> _tap() async {
+    keyVibration();
+    final u = UpdateCheck.instance;
+    if (u.available) {
+      if (!await openLink(itchUrl)) widget.onNotice('Could not open $itchUrl');
+      return;
+    }
+    if (appVersion == 'development build') {
+      widget.onNotice('Development build: updates are not checked.');
+      return;
+    }
+    setState(() => _checking = true);
+    final latest = await u.check();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    widget.onNotice(
+      latest == null
+          ? 'Could not check. Are you online?'
+          : u.available
+          ? 'Version $latest is ready to download.'
+          : 'W-Calc is up to date.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: UpdateCheck.instance,
+      builder: (context, _) {
+        final u = UpdateCheck.instance;
+        final ready = u.available;
+        final title = ready ? 'Update available' : 'Updates';
+        final subtitle = ready
+            ? 'Version ${u.latest} is ready: tap to download'
+            : _checking
+            ? 'Checking…'
+            : 'Tap to check for a newer version';
+        return Semantics(
+          button: true,
+          label: '$title. $subtitle',
+          excludeSemantics: true,
+          child: InkWell(
+            key: const Key('menu-update'),
+            onTap: _checking ? null : _tap,
+            splashColor: Colors.white24,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              child: Row(
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.system_update_alt,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                      if (ready)
+                        const Positioned(
+                          right: -3,
+                          top: -3,
+                          child: UpdateDot(key: Key('menu-update-dot')),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    ready ? Icons.open_in_new : Icons.refresh,
+                    color: Colors.white70,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Small red notification dot.
+class UpdateDot extends StatelessWidget {
+  const UpdateDot({super.key, this.size = 10});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE53935),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black, width: 1.5),
       ),
     );
   }

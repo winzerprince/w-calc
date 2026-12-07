@@ -19,12 +19,11 @@ https://w-calc.0xwinzer.com.
 - **Manual** — searchable, filtered to the model in use; every example is replayed by a test.
 - **Look and feel** — 15 themes (incl. neon), 8 key finishes, focus (full-screen) mode, first-start tours,
   long-press key hints, key vibration.
-- **Private** — no network, no data collected ([`docs/PRIVACY.md`](docs/PRIVACY.md)).
+- **Private** — no data collected; the only network use is an optional daily update check ([`docs/PRIVACY.md`](docs/PRIVACY.md)).
 
 ## Status
-Beta (v0.13.x). Plan: [`docs/PLAN.md`](docs/PLAN.md) · changes: [`CHANGELOG.md`](CHANGELOG.md) ·
-device questions: [`docs/behaviour-notes.md`](docs/behaviour-notes.md) · known issues:
-[`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
+Beta (v0.13.x). Changes: [`CHANGELOG.md`](CHANGELOG.md) · device behaviour:
+[`docs/behaviour-notes.md`](docs/behaviour-notes.md) · contributing: [`docs/contributing/`](docs/contributing/README.md).
 
 ## Feedback and contributions
 W-Calc is actively developed. Found a bug or a difference from your calculator? [Open an
@@ -47,7 +46,6 @@ tool/itch_web.sh        # web build zipped for itch.io
 Android builds run only in CI on `main`. Workflow and CI rules: [`docs/CI_CD.md`](docs/CI_CD.md).
 
 ## License
-MIT — see [`LICENSE`](LICENSE). Free and open source; contributions welcome. (v0.5.0–v0.11.0
-were briefly proprietary; up to v0.4.0 were GPL-3.0.)
+MIT — see [`LICENSE`](LICENSE). Free and open source; contributions welcome.
 
 Like W-Calc? [Buy me a coffee on Ko-fi](https://ko-fi.com/winzerprince). Third-party components: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
