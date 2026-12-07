@@ -4,6 +4,21 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 
 ## [Unreleased]
 
+## [0.14.1-beta] - 2026-12-07
+
+Switching off now resets the modes.
+
+**Which file to install on Android:** most phones need `…-arm64-v8a.apk`; if unsure, use
+`…-universal.apk`. Installing over the previous version keeps your data.
+
+### Changed
+- OFF (SHIFT AC) returns the calculator to its default mode and setup, like CLR Mode; memories, Ans
+  and contrast are kept.
+- Releases push only the Android APKs to itch.io; the web version is on the website.
+
+### Added
+- Manual `itch-push` workflow: pushes a published release's APKs to itch.io.
+
 ## [0.14.0-beta] - 2026-12-07
 
 Update notifications, drag-to-trace on graphs, and a CLR All fix.
