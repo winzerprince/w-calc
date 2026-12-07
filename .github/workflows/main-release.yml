@@ -191,7 +191,8 @@ jobs:
 
   # Pushes each new release to itch.io with butler (https://itch.io/docs/butler/).
   # Needs secret BUTLER_API_KEY (itch.io ▸ Settings ▸ API keys); skipped without it.
-  # Channels: android-universal, android-arm64 (Android) and web (played in the browser).
+  # Channels: android-universal, android-arm64. The itch.io page is download-only; the web
+  # version lives on the website.
   itch:
     name: itch-io
     needs: [android, release]
@@ -213,24 +214,11 @@ jobs:
       - uses: actions/checkout@v7
         if: steps.cfg.outputs.enabled == 'true'
 
-      - uses: subosito/flutter-action@v2
-        if: steps.cfg.outputs.enabled == 'true'
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
       - uses: actions/download-artifact@v8
         if: steps.cfg.outputs.enabled == 'true'
         with:
           name: w-calc-android-${{ needs.android.outputs.version }}-build${{ github.run_number }}
           path: dist
-
-      - name: Build web version for itch.io
-        if: steps.cfg.outputs.enabled == 'true'
-        run: |
-          flutter pub get
-          tool/itch_web.sh "$RUNNER_TEMP/itch"
 
       - name: Install butler
         if: steps.cfg.outputs.enabled == 'true'
@@ -248,7 +236,6 @@ jobs:
           butler -V
           butler push "dist/w-calc-$VERSION-universal.apk" "$ITCH_TARGET:android-universal" --userversion "$VERSION"
           butler push "dist/w-calc-$VERSION-arm64-v8a.apk" "$ITCH_TARGET:android-arm64" --userversion "$VERSION"
-          butler push build/web "$ITCH_TARGET:web" --userversion "$VERSION"
           butler status "$ITCH_TARGET"
 
       # itch.io has no API for devlogs: the release notes go to the run summary, ready to paste
@@ -263,7 +250,7 @@ jobs:
           ' CHANGELOG.md > notes.md
           {
             echo "## itch.io: W-Calc v$VERSION pushed"
-            echo "Channels: android-universal, android-arm64, web."
+            echo "Channels: android-universal, android-arm64."
             echo
             echo "Devlog text (copy below):"
             echo
