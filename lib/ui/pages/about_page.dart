@@ -35,7 +35,9 @@ class AboutPage extends StatelessWidget {
         const PageSection('Privacy'),
         const PageText(
           'W-Calc collects no data. It works offline; settings, memories and '
-          'graphs stay on this device.',
+          'graphs stay on this device. The Android app only asks our website '
+          'for the newest version number (once a day; Settings ▸ Check for '
+          'updates).',
         ),
         const PageSection('Help improve W-Calc'),
         const PageText(

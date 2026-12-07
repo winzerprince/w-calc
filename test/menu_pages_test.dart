@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:w_calc/app/app_settings.dart';
 import 'package:w_calc/app/history_store.dart';
+import 'package:w_calc/app/update_check.dart';
 import 'package:w_calc/main.dart';
 
 Future<void> settle(WidgetTester tester) async {
@@ -289,5 +290,38 @@ void main() {
     await settle(tester);
     expect(settings.textScale, greaterThan(1.2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('update: red dot on the menu button and the Updates item', (
+    tester,
+  ) async {
+    final saved = UpdateCheck.instance;
+    addTearDown(() => UpdateCheck.instance = saved);
+    UpdateCheck.instance = UpdateCheck(current: '0.13.2-beta');
+    await openApp(tester);
+    expect(find.byKey(const Key('menu-button-dot')), findsNothing);
+    await tester.tap(find.byKey(const Key('app-menu-button')));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('menu-update')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('app-menu')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Updates'), findsOneWidget);
+    expect(find.byKey(const Key('menu-update-dot')), findsNothing);
+    UpdateCheck.instance.debugSetLatest('0.14.0-beta');
+    await settle(tester);
+    expect(find.text('Update available'), findsOneWidget);
+    expect(
+      find.text('Version 0.14.0-beta is ready: tap to download'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('menu-update-dot')), findsOneWidget);
+    expect(find.byKey(const Key('menu-button-dot')), findsOneWidget);
   });
 }

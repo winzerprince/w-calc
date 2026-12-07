@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_settings.dart';
+import '../../app/update_check.dart';
 import '../haptics.dart';
 import 'page_scaffold.dart';
 import '../tour/tours.dart';
@@ -179,6 +180,24 @@ class SettingsPage extends StatelessWidget {
             SoftRoute<void>(builder: (_) => const ManualPage(startTour: true)),
           ),
         ),
+        if (UpdateCheck.supported) ...[
+          const PageSection('Updates'),
+          SwitchListTile(
+            key: const Key('setting-updates'),
+            secondary: const Icon(Icons.system_update_alt),
+            title: const Text('Check for updates'),
+            subtitle: const Text(
+              'Once a day, asks w-calc.0xwinzer.com for the newest version '
+              'number. Nothing about you is sent. The menu shows a red dot '
+              'when there is one.',
+            ),
+            value: settings.checkUpdates,
+            onChanged: (v) {
+              settings.update(checkUpdates: v);
+              if (v) UpdateCheck.instance.check();
+            },
+          ),
+        ],
         const PageSection('Calculator'),
         ListTile(
           key: const Key('setting-model'),
