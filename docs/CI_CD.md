@@ -23,6 +23,7 @@ Merge style: **squash** into `dev` (one Conventional Commit per PR; sync PRs fro
 | PR → `dev` | `dev-checks` | placeholder only (required status); full local gates run before every PR | no | ~10 s |
 | PR → `main` | `main-gate` | source-branch rule (`dev`/`hotfix/*` only), all checks, engine coverage ≥ 90 %, release preview notice | no | ~4 min |
 | Push to `main` (merge) | `main-release` | tests → signed APKs (universal + per-ABI) + AAB → artifact (30 days) → release if new version → Play internal (if configured) → itch.io via butler + website via Cloudflare Pages (each if configured) | **yes** | ~10–15 min |
+| Manual (`gh workflow run itch-push.yml -f version=X.Y.Z`) | `itch-push` | downloads that release's universal + arm64 APKs, checks SHA-256, pushes them to itch.io | no | ~1 min |
 | Manual | `main-release` (`workflow_dispatch`) | same as push to main | yes | |
 | Tag pushed by hand | — | nothing. Tags are created by CI only. | no | |
 
