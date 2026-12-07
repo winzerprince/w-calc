@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 OUT="${1:-build/itch}"
 VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
 rm -rf build/web
-flutter build web --release --no-web-resources-cdn --pwa-strategy=none
+flutter build web --release --no-web-resources-cdn --pwa-strategy=none \
+  --dart-define=APP_VERSION="$VERSION"
 sed -i 's#<base href="/">#<base href="./">#' build/web/index.html
 grep -q '<base href="./">' build/web/index.html
 mkdir -p "$OUT"

@@ -83,6 +83,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('dragging on the curve traces it and snaps to integers', (
+    tester,
+  ) async {
+    await open(tester);
+    await openGraph(tester);
+    final canvas = tester.getRect(find.byKey(const Key('graph-canvas')));
+    final unit = canvas.width / 22; // default scale
+    // Drag along y = x² from the origin to just past x = 1.
+    final g = await tester.startGesture(canvas.center);
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(Offset(unit * 1.08 / 10, -unit / 10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await settle(tester);
+    expect(find.text('(1, 1)'), findsOneWidget);
+    // A drag away from every curve still pans the view (trace stays put).
+    final far = canvas.center + Offset(-unit * 6, -unit * 5);
+    await tester.dragFrom(far, Offset(unit * 2, 0));
+    await settle(tester);
+    expect(find.text('(1, 1)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('functions panel, errors, values and sliders', (tester) async {
     await open(tester);
     await openGraph(tester);

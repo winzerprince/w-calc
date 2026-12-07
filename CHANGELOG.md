@@ -4,6 +4,17 @@ All notable changes. Format: `## [version] - date`, newest first. Release notes 
 
 ## [Unreleased]
 
+### Fixed
+- CLR ▸ All (SHIFT MODE 3 =) on the two-line models now also returns to COMP mode, like the
+  device; before, CMPLX, SD, REG or MAT stayed on.
+- Web and itch.io builds show their real version in About (was “development build”).
+
+### Added
+- Graphs: drag along a curve to move the traced point. It sticks briefly, with a short
+  vibration, where x or y is a whole number. Dragging elsewhere still pans.
+- Releases can deploy the website automatically (Cloudflare secrets), and the itch.io job prints
+  the release notes ready to paste into a devlog.
+
 ### Removed
 - Ads: the website no longer has any ad code or ad mentions; W-Calc is ad-free everywhere and
   supported by “Buy me a coffee”.

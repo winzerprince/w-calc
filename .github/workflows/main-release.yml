@@ -1,5 +1,6 @@
 # Runs only after a merge to main.
-# test -> build signed Android APK/AAB -> artifacts -> (new version?) tag + GitHub Release -> (Play configured?) upload.
+# test -> build signed Android APK/AAB -> artifacts -> (new version?) tag + GitHub Release
+# -> (secrets set?) Play internal, itch.io (butler), website (Cloudflare Pages).
 name: main-release
 
 on:
@@ -248,3 +249,68 @@ jobs:
           butler push "dist/w-calc-$VERSION-universal.apk" "$ITCH_TARGET:android-universal" --userversion "$VERSION"
           butler push "dist/w-calc-$VERSION-arm64-v8a.apk" "$ITCH_TARGET:android-arm64" --userversion "$VERSION"
           butler push build/web "$ITCH_TARGET:web" --userversion "$VERSION"
+          butler status "$ITCH_TARGET"
+
+      # itch.io has no API for devlogs: the release notes go to the run summary, ready to paste
+      # into a devlog (Edit game ▸ Devlog ▸ Create devlog), if you want one.
+      - name: Release notes for an itch.io devlog
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[?"v"\\]?" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          {
+            echo "## itch.io: W-Calc v$VERSION pushed"
+            echo "Channels: android-universal, android-arm64, web."
+            echo
+            echo "Devlog text (copy below):"
+            echo
+            echo '```markdown'
+            echo "# W-Calc v$VERSION"
+            cat notes.md
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Deploys the website (Cloudflare Pages) for each new release.
+  # Needs secrets CLOUDFLARE_API_TOKEN (Pages: Edit) and CLOUDFLARE_ACCOUNT_ID; skipped without them.
+  website:
+    name: website
+    needs: [android, release]
+    if: needs.release.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check Cloudflare configuration
+        id: cfg
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT";
+          else echo "::notice::Website deploy skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set)."; fi
+
+      - uses: actions/checkout@v7
+        if: steps.cfg.outputs.enabled == 'true'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-node@v7
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          node-version: "22"
+
+      - name: Build and deploy
+        if: steps.cfg.outputs.enabled == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          flutter pub get
+          tool/deploy_web.sh
