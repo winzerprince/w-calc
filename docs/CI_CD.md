@@ -77,7 +77,7 @@ Done as part of every release.
 | `WCALC_KEYSTORE_BASE64` | Android upload keystore (base64 of `.jks`) | debug-signed build + warning |
 | `WCALC_KEYSTORE_PASSWORD`, `WCALC_KEY_ALIAS`, `WCALC_KEY_PASSWORD` | keystore access | — |
 | `PLAY_SERVICE_ACCOUNT_JSON` | upload AAB to Play internal track (draft) | Play step skipped |
-| `BUTLER_API_KEY` | push APKs (channels `android-universal`, `android-arm64`) and web build (`web`) to winzer-prince.itch.io/w-calc | itch step skipped |
+| `BUTLER_API_KEY` | push APKs (channels `android-universal`, `android-arm64`) to winzer-prince.itch.io/w-calc (download-only page; the web version is on the website) | itch step skipped |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | deploy the website (Cloudflare Pages project `w-calc`) on each release | website step skipped (deploy locally with `tool/deploy_web.sh`) |
 
 The upload keystore is kept outside the repo. Losing it is recoverable once Play App Signing is on
