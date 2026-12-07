@@ -11,8 +11,10 @@ DRY=false
 [[ "${1:-}" == "--dry-run" ]] && DRY=true
 
 # Start clean so no file from an older build is uploaded.
+VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
 rm -rf build/web
-flutter build web --release --no-web-resources-cdn --pwa-strategy=none
+flutter build web --release --no-web-resources-cdn --pwa-strategy=none \
+  --dart-define=APP_VERSION="$VERSION"
 OUT=build/web
 
 # Cache: the page and bootstrap always fresh; versioned assets may be cached briefly.

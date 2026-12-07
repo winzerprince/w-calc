@@ -118,6 +118,12 @@ class _GraphPageState extends State<GraphPage>
 
   /// Traced row id and world x.
   (int, double)? _trace;
+
+  /// One-finger drag that started on a curve: moves the trace dot.
+  bool _dragTrace = false;
+
+  /// Integer point the trace last snapped to (one tick per snap).
+  String? _snapped;
   List<Offset> _poi = const [];
 
   /// Statistics data from the calculator.
@@ -488,6 +494,79 @@ class _GraphPageState extends State<GraphPage>
     }
     keyVibration();
     setState(() => _trace = best == null ? null : (best, x));
+  }
+
+  /// Row whose curve passes within [tol] px of [p], or null.
+  int? _curveNear(Offset p, {double tol = 26}) {
+    if (_trace case (final id, final x)) {
+      final y = _byId(id)?.fn?.at(x);
+      if (y != null && (_view.toScreen(x, y) - p).distance < tol) return id;
+    }
+    int? best;
+    var bestD = tol;
+    for (final e in _exprs) {
+      final fn = e.hidden ? null : e.fn;
+      if (fn == null) continue;
+      // Sample a few x around p so steep curves count too.
+      for (var dx = -tol; dx <= tol; dx += tol / 4) {
+        final x = _view.toWorld(p + Offset(dx, 0)).dx;
+        final y = fn.at(x);
+        if (y == null) continue;
+        final d = (_view.toScreen(x, y) - p).distance;
+        if (d < bestD) {
+          bestD = d;
+          best = e.id;
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Moves the trace of row [id] under finger [p]: smooth, but sticky
+  /// (with a short tick) where x or y is a whole number.
+  void _dragTraceTo(int id, Offset p) {
+    final fn = _byId(id)?.fn;
+    if (fn == null) return;
+    const snapPx = 9.0;
+    var x = _view.toWorld(p).dx;
+    String? snap;
+    final y = fn.at(x);
+    final xi = x.roundToDouble();
+    final sxDist = y == null
+        ? double.infinity
+        : (_view.toScreen(xi, y).dx - _view.toScreen(x, y).dx).abs();
+    if (sxDist < snapPx) {
+      x = xi;
+      snap = 'x$xi';
+    } else {
+      // Whole y: look for f(x) = n within the snap window.
+      final x0 = _view.toWorld(p - const Offset(snapPx, 0)).dx;
+      final x1 = _view.toWorld(p + const Offset(snapPx, 0)).dx;
+      final y0 = fn.at(x0), y1 = fn.at(x1);
+      if (y != null && y0 != null && y1 != null) {
+        final n = y.roundToDouble();
+        final lo = math.min(y0, y1), hi = math.max(y0, y1);
+        if (n >= lo && n <= hi && hi > lo) {
+          var a = x0, b = x1;
+          final up = y1 > y0;
+          for (var i = 0; i < 40; i++) {
+            final m = (a + b) / 2;
+            final fm = fn.at(m);
+            if (fm == null) break;
+            if ((fm < n) == up) {
+              a = m;
+            } else {
+              b = m;
+            }
+          }
+          x = (a + b) / 2;
+          snap = 'y$n';
+        }
+      }
+    }
+    if (snap != null && snap != _snapped) keyVibration();
+    _snapped = snap;
+    setState(() => _trace = (id, x));
   }
 
   _Expr? _byId(int id) => _exprs.where((e) => e.id == id).firstOrNull;
@@ -980,8 +1059,27 @@ class _GraphPageState extends State<GraphPage>
                 onScaleStart: (d) {
                   _start = _view;
                   _startFocal = d.localFocalPoint;
+                  _dragTrace = false;
+                  if (d.pointerCount == 1 && !_settings) {
+                    final id = _curveNear(d.localFocalPoint);
+                    if (id != null) {
+                      if (_focus != null) _unfocus();
+                      _dragTrace = true;
+                      _snapped = null;
+                      _dragTraceTo(id, d.localFocalPoint);
+                    }
+                  }
                 },
                 onScaleUpdate: (d) {
+                  if (_dragTrace) {
+                    if (d.pointerCount == 1 && _trace != null) {
+                      return _dragTraceTo(_trace!.$1, d.localFocalPoint);
+                    }
+                    // A second finger: back to pinch / pan from here.
+                    _dragTrace = false;
+                    _start = _view;
+                    _startFocal = d.localFocalPoint;
+                  }
                   final s = _start;
                   if (s == null) return;
                   setState(() {
@@ -998,7 +1096,10 @@ class _GraphPageState extends State<GraphPage>
                     );
                   });
                 },
-                onScaleEnd: (_) => _schedulePoi(),
+                onScaleEnd: (_) {
+                  _dragTrace = false;
+                  _schedulePoi();
+                },
                 onTapUp: (d) => _onTap(d.localPosition),
                 onDoubleTapDown: (d) => _zoom(2, d.localPosition),
                 child: Semantics(

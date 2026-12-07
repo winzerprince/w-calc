@@ -143,6 +143,20 @@ void main() {
       vector('RCL kC', '0.');
       vector('AC Ans =', '0.');
     });
+
+    for (final (name, setup, indicator) in [
+      ('CMPLX', 'MODE 2', Indicator.cmplx),
+      ('SD', 'MODE MODE 1', Indicator.sd),
+      ('MAT', 'MODE MODE MODE 2', Indicator.mat),
+    ]) {
+      test('CLR 3 = from $name returns to COMP', () {
+        press(setup);
+        expect(calc.display.indicators, contains(indicator));
+        press('CLR 3 =');
+        expect(calc.mode, CalcMode.comp);
+        expect(calc.display.indicators, isNot(contains(indicator)));
+      });
+    }
   });
 
   group('calculation history (manual p.26)', () {
